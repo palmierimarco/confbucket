@@ -1,0 +1,44 @@
+pipeline {
+    agent any
+    # requires pluguin "AnsiColor"
+    options {
+        ansiColor('xterm')
+    }
+    environment {
+        USERNAME      = credentials('device_username')
+        PASSWORD      = credentials('device_password')
+        GIT_SYNC      = "yes"
+        GIT_SYNC_TYPE = "ssh"
+    }
+    stages {
+
+        stage("Git Clone") {
+            steps {
+                git(
+                    url: "git@github.com:palmierimarco/confbucket.git",
+                    branch: "main",
+                    changelog: true,
+                    poll: false
+                )
+            }
+        }
+
+        stage("Build") {
+            steps {
+                sh "pip install -r requirements.txt --break-system-packages"
+            }
+        }
+
+        stage("Deploy") {
+            steps {
+                sh "python3 confbucket.py"
+            }
+        }
+    }
+
+    post {
+        always {
+            deleteDir()
+        }
+    }
+}

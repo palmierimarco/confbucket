@@ -1,0 +1,6 @@
+.env
+*.test
+device_list.csv
+venv*
+.vscode/
+__pycache__
